@@ -1,0 +1,14 @@
+# CRITICAL: Keep /_next/ path unchanged (Next.js static files)
+# Some hosts rewrite URLs and strip the underscore, breaking chunk loading (404).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Do NOT rewrite requests to _next or api
+  RewriteCond %{REQUEST_URI} ^/_next/ [OR]
+  RewriteCond %{REQUEST_URI} ^/api/
+  RewriteRule ^ - [L]
+</IfModule>
+
+# Allow access to paths starting with underscore (required for Next.js)
+<IfModule mod_headers.c>
+  # No special blocking for _next
+</IfModule>

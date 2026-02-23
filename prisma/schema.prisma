@@ -1,0 +1,174 @@
+// GroWealth - SQL schema (MySQL or PostgreSQL)
+// Set DATABASE_URL in .env (Prisma reads .env by default).
+// If you use .env.local only, run: npm run db:push:local
+//   MySQL (Hostinger):    mysql://USER:PASSWORD@HOST:3306/DATABASE
+//   PostgreSQL (Neon):   postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String?
+  email           String    @unique
+  password        String
+  balance         Decimal   @default(0) @db.Decimal(18, 2)
+  referralCode    String?
+  referredBy      String?
+  country         String?
+  mobileNumber    String?
+  isAdmin         Boolean   @default(false)
+  isBlocked       Boolean   @default(false)
+  totalInvestments Int      @default(0)
+  totalProfit     Decimal  @default(0) @db.Decimal(18, 2)
+  availableProfit Decimal  @default(0) @db.Decimal(18, 2)
+  activePlans     Int      @default(0)
+  lastProfitUpdate DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  investments     Investment[]
+  deposits        Deposit[]
+  withdrawals     Withdraw[]
+  referralsFrom   Referral[] @relation("Referrer")
+  referralsTo     Referral[] @relation("Referred")
+}
+
+model Plan {
+  id             String   @id @default(cuid())
+  name           String?
+  description    String?
+  stock          String?
+  minInvestment  Decimal? @db.Decimal(18, 2)
+  maxInvestment  Decimal? @db.Decimal(18, 2)
+  profitPercentage Decimal? @db.Decimal(10, 4)
+  durationDays   Int?
+  isActive       Boolean  @default(true)
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Investment {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planName       String?
+  amount         Decimal  @db.Decimal(18, 2)
+  dailyProfit    Decimal? @db.Decimal(18, 4)
+  duration       Int?
+  frequency      String   @default("daily")
+  weeklyProfit   Decimal? @db.Decimal(18, 4)
+  startDate      DateTime @default(now())
+  lastProfitDate DateTime?
+  profitEarned   Decimal  @default(0) @db.Decimal(18, 4)
+  daysCompleted  Int      @default(0)
+  weeksCompleted Int      @default(0)
+  isActive       Boolean  @default(true)
+  endDate       DateTime?
+  status        String   @default("active")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status, isActive])
+}
+
+model Referral {
+  id                   String   @id @default(cuid())
+  referrerId            String
+  referrer              User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUserId        String
+  referredUser          User     @relation("Referred", fields: [referredUserId], references: [id], onDelete: Cascade)
+  commission            Decimal  @default(0) @db.Decimal(18, 4)
+  depositBonusAwarded   Boolean  @default(false)
+  depositBonusAmount    Decimal  @default(0) @db.Decimal(18, 4)
+  referredDepositAmount Decimal  @default(0) @db.Decimal(18, 4)
+  profitShareEarnings   Decimal  @default(0) @db.Decimal(18, 4)
+  totalEarnings        Decimal  @default(0) @db.Decimal(18, 4)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([referrerId, referredUserId])
+  @@index([referrerId])
+}
+
+model Deposit {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount           Decimal  @db.Decimal(18, 2)
+  cryptoType       String?
+  paymentMethod    String?
+  walletAddress    String?
+  status           String   @default("pending")
+  transactionHash  String?
+  adminNotes       String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Withdraw {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount         Decimal  @db.Decimal(18, 2)
+  paymentMethod  String?
+  walletAddress  String?
+  status         String   @default("pending")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model OtpVerification {
+  id        String   @id @default(cuid())
+  email     String
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model PaymentMethod {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  gateway       String   @default("")
+  accountNumber String   @default("")
+  status        String   @default("active")
+  remarks       String   @default("")
+  isEnabled     Boolean  @default(true)
+  minAmount     Decimal  @default(0) @db.Decimal(18, 2)
+  maxAmount     Decimal  @default(999999) @db.Decimal(18, 2)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model DepositConfig {
+  id           String   @id @default(cuid())
+  trc20Address String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

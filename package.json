@@ -1,0 +1,64 @@
+{
+  "name": "crypgo_project",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "postbuild": "node scripts/copy-standalone.mjs",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:push:local": "dotenv -e .env.local -- prisma db push",
+    "start": "next start",
+    "start:standalone": "node .next/standalone/server.js",
+    "lint": "next lint",
+    "predeploy": "npm run build",
+    "deploy": "touch out/.nojekyll && gh-pages -d out --dotfiles",
+    "postinstall": "node -e \"if(process.platform!=='win32'){require('child_process').execSync('chmod +x node_modules/.bin/* 2>/dev/null||true',{stdio:'ignore'});}\""
+  },
+  "dependencies": {
+    "@iconify/icons-ion": "^1.2.10",
+    "@iconify/react": "^5.0.1",
+    "aos": "^2.3.4",
+    "axios": "^1.7.2",
+    "bcryptjs": "^3.0.3",
+    "date-fns": "^3.4.0",
+    "framer-motion": "^11.11.9",
+    "gray-matter": "^4.0.3",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^7.0.7",
+    "@prisma/client": "^6.0.0",
+    "next": "^16.1.6",
+    "next-auth": "^4.24.7",
+    "next-themes": "^0.3.0",
+    "node-cron": "^4.2.1",
+    "postcss": "^8",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hot-toast": "^2.4.1",
+    "react-slick": "^0.30.2",
+    "remark": "^15.0.1",
+    "remark-html": "^16.0.1",
+    "slick-carousel": "^1.8.1",
+    "tailwindcss": "^3.4.1",
+    "zustand": "^5.0.11"
+  },
+  "devDependencies": {
+    "@types/aos": "^3.0.7",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20",
+    "@types/node-cron": "^3.0.11",
+    "@types/nodemailer": "^6.4.16",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/react-slick": "^0.23.13",
+    "dotenv-cli": "^7.4.2",
+    "gh-pages": "^6.3.0",
+    "prisma": "^6.0.0",
+    "typescript": "^5"
+  }
+  ,
+  "engines": {
+    "node": ">=18"
+  }
+}
